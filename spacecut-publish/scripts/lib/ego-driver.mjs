@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   DEFAULT_EGO_TIMEOUT_MS,
   PLATFORM_STATES,
@@ -10,7 +12,7 @@ import { buildCleanupScript, buildEgoScript } from './ego-scripts.mjs';
 
 export function resolveEgoBin(env = process.env) {
   if (env.EGO_BROWSER_BIN) return env.EGO_BROWSER_BIN;
-  const preferred = '/Users/ugreen/.local/bin/ego-browser';
+  const preferred = path.join(os.homedir(), '.local', 'bin', 'ego-browser');
   if (fs.existsSync(preferred)) return preferred;
   return 'ego-browser';
 }

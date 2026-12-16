@@ -6,7 +6,7 @@
 
 驱动通过标准输入把一段脚本交给 `ego-browser nodejs` 执行，并读取标准输出中的固定前缀结果行。
 
-- 可执行文件解析顺序：环境变量 `EGO_BROWSER_BIN`、固定路径 `/Users/ugreen/.local/bin/ego-browser`（存在时）、`PATH` 中的 `ego-browser`。
+- 可执行文件解析顺序：环境变量 `EGO_BROWSER_BIN`、`~/.local/bin/ego-browser`（存在时，按当前用户家目录解析）、`PATH` 中的 `ego-browser`。
 - 单个步骤硬超时默认 120 秒，可用环境变量 `SPACECUT_PUBLISH_EGO_TIMEOUT_MS` 覆盖。
 - 超时先发送 `SIGTERM`，1.5 秒后仍未退出则发送 `SIGKILL`。
 - 页面内等待时间：上传默认 120 秒，封面默认 30 秒，发布结果默认 30 秒。
