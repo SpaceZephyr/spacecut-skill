@@ -1,0 +1,162 @@
+{
+  "schema": "spacecut-cover-rules/1",
+  "platforms": {
+    "xiaohongshu": {
+      "label": "小红书",
+      "description": "竖屏图文主阵地，首图在信息流里展示面积最大",
+      "ratios": {
+        "3:4": [
+          1080,
+          1440
+        ]
+      },
+      "default_ratio": "3:4"
+    },
+    "douyin": {
+      "label": "抖音",
+      "description": "竖屏短视频，个人页九宫格常用 3:4，全屏铺满用 9:16",
+      "ratios": {
+        "3:4": [
+          1080,
+          1440
+        ],
+        "9:16": [
+          1080,
+          1920
+        ]
+      },
+      "default_ratio": "3:4"
+    },
+    "wechat-channels": {
+      "label": "视频号",
+      "description": "竖屏短视频，聊天和发现页常用 3:4，全屏竖版用 9:16",
+      "ratios": {
+        "3:4": [
+          1080,
+          1440
+        ],
+        "9:16": [
+          1080,
+          1920
+        ]
+      },
+      "default_ratio": "3:4"
+    },
+    "bilibili": {
+      "label": "B站",
+      "description": "横屏视频，封面位以 16:10 为主",
+      "ratios": {
+        "16:10": [
+          1280,
+          800
+        ]
+      },
+      "default_ratio": "16:10"
+    },
+    "youtube": {
+      "label": "YouTube",
+      "description": "横屏视频封面，列表和推荐位按 16:9 显示",
+      "ratios": {
+        "16:9": [
+          1280,
+          720
+        ]
+      },
+      "default_ratio": "16:9"
+    },
+    "wechat-official": {
+      "label": "公众号首图",
+      "description": "公众号文章头图，横幅比例 2.35:1",
+      "ratios": {
+        "2.35:1": [
+          1175,
+          500
+        ]
+      },
+      "default_ratio": "2.35:1"
+    }
+  },
+  "canvas_aspects": {
+    "3:4": {
+      "ratio": 0.75,
+      "pixels": [
+        1620,
+        2160
+      ]
+    },
+    "9:16": {
+      "ratio": 0.5625,
+      "pixels": [
+        1080,
+        1920
+      ]
+    },
+    "16:9": {
+      "ratio": 1.7777777777777777,
+      "pixels": [
+        1920,
+        1080
+      ]
+    },
+    "1:1": {
+      "ratio": 1.0,
+      "pixels": [
+        1440,
+        1440
+      ]
+    },
+    "4:3": {
+      "ratio": 1.3333333333333333,
+      "pixels": [
+        1920,
+        1440
+      ]
+    },
+    "4:5": {
+      "ratio": 0.8,
+      "pixels": [
+        1440,
+        1800
+      ]
+    }
+  },
+  "text": {
+    "title_min_chars": 6,
+    "title_max_chars": 14,
+    "title_min_lines": 1,
+    "title_max_lines": 3,
+    "subtitle_max_chars": 22,
+    "max_text_blocks_warn": 4,
+    "max_text_blocks_error": 8
+  },
+  "layout": {
+    "safe_margin": 0.1,
+    "breathing_room": 0.2,
+    "layout_margin": 0.14,
+    "max_block_width": 0.7,
+    "min_main_size": 0.09,
+    "min_sub_size": 0.045
+  },
+  "readability": {
+    "margin": 0.1,
+    "margin_tolerance": 0.01,
+    "thumbnail_width": 200,
+    "max_text_chars": 30,
+    "max_text_chars_error": 44,
+    "max_text_lines": 5,
+    "max_text_lines_error": 8,
+    "min_title_conf": 0.45,
+    "min_thumb_conf": 0.3,
+    "thumb_partial_ratio": 0.6,
+    "title_near_miss_max_diff": 1,
+    "title_near_miss_long_chars": 12,
+    "title_near_miss_long_max_diff": 2
+  },
+  "defaults": {
+    "data_dir_name": ".spacecut-skills",
+    "spacecut_app": "/Applications/SpaceCut.app/Contents/MacOS/SpaceCut",
+    "backup_dir_name": "backups",
+    "plans_dir_name": "plans",
+    "cache_dir_name": "cache"
+  }
+}

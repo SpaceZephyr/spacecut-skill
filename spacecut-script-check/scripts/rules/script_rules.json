@@ -1,0 +1,478 @@
+{
+  "schema_version": "1.0",
+  "version": "2026.12.16",
+  "about": "口播脚本、标题、正文和话题的发前文字检测规则。命中只说明触发了哪些条件，不代表平台会怎么判。规则可以改：复制本文件后用 --rules 指向副本。",
+  "lexicons": {
+    "ops": [
+      "自媒体", "粉丝", "涨粉", "播放", "播放量", "爆款", "选题", "流量", "账号", "博主",
+      "起号", "推荐", "算法", "限流", "复盘", "日更", "发视频", "内容创作", "完播", "互动",
+      "转化", "私域", "运营", "矩阵", "带货", "直播"
+    ],
+    "tech": [
+      "代码", "开发", "编程", "前端", "后端", "页面", "网站", "项目", "组件", "接口",
+      "部署", "仓库", "模型", "提示词", "工作流", "插件", "脚本", "命令", "终端", "配置",
+      "安装", "开源", "微调", "知识库", "出图", "绘图", "文生图", "图生图", "视频生成", "分镜",
+      "剪辑", "字幕", "配音", "写作", "文案", "翻译", "总结", "测评", "实测", "对比",
+      "教程", "演示", "步骤", "效果", "自动化", "设计", "原型", "测试", "调试", "文档"
+    ]
+  },
+  "defaults": {
+    "baselines": {
+      "ops": { "per_min": 2.5 }
+    }
+  },
+  "rules": [
+    {
+      "id": "SC-BLOCK-OFFSITE-DEAL",
+      "layer": "block",
+      "title": "直接引导观众去站外交易、私域或付费",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "加(?:我|我的|一下|个)?(?:微信|徽信|微x|vx|v信|wx|企微|企业微信)",
+        "(?:扫码|扫二维码|识别二维码).{0,6}(?:购买|下单|付款|支付|领取|加群|进群|订阅|开通)",
+        "(?:私信|私聊|留言区|评论区).{0,6}(?:领取|购买|下单|拿|发|给).{0,6}(?:链接|二维码|入口|地址|教程|资料|安装包)",
+        "(?:链接|二维码|入口|地址).{0,6}(?:放|挂|留在|放在|在).{0,4}(?:简介|评论区|主页|置顶|签名)",
+        "(?:简介|评论区|主页|置顶|签名).{0,6}(?:领取|拿|获取|有).{0,4}(?:链接|二维码|入口|地址)",
+        "(?:点击|点开|去|到|前往|打开|访问).{0,8}(?:官网|网站|主页|小店|店铺|链接|地址).{0,6}(?:订阅|购买|下单|付款|支付|付费|解锁|开通)",
+        "(?:支持|赞助|打赏).{0,8}(?:我的|本站|作者|这个|频道).{0,6}(?:订阅|会员|付费|充电)",
+        "(?:官网|网站|小店|店铺|独立站|站外|个人网站|外部链接).{0,10}(?:付款|支付|购买|下单|订阅|付费解锁|开通会员)",
+        "(?:请|现在|点击|前往|去).{0,6}(?:扫码|扫二维码).{0,6}(?:支付|付款|购买|订阅|下单)"
+      ],
+      "thresholds": { "min_hits": 1, "join_lines": true },
+      "trade_signal": true,
+      "provenance": "platform_policy",
+      "evidence": "各平台都禁止把观众引导到站外交易、私域或付费。条款以平台当期公示为准，本规则没有逐条核对原文。",
+      "verified_platforms": [],
+      "why": "平台规则管的是「行动 + 对象 + 去向」。只要同时出现这三样，就属于导流，不是敏感词问题。",
+      "fix": "删掉整句引导，结尾只留感谢、点赞、收藏、关注。改口播时把原声一起剪掉或消音，只改字幕文字没有用。",
+      "counterexamples": [
+        "否定句「别加我微信」「不要扫码付款」不算",
+        "只展示自家网站顶栏、只提产品名或开源项目，不带行动和去向，不算"
+      ]
+    },
+    {
+      "id": "SC-BLOCK-UNDECLARED-SPONSOR",
+      "layer": "block",
+      "title": "声明了未报备的商业合作",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["input"],
+      "detector": "input",
+      "thresholds": { "coop": ["unreported"] },
+      "provenance": "platform_policy",
+      "evidence": "商业推广需要走各平台自己的合作平台报备。条款以平台当期公示为准。",
+      "verified_platforms": [],
+      "why": "未报备的私单是平台明文高危红线。是否商单只看你的声明，脚本不替你猜。",
+      "fix": "先报备再发；或者彻底去掉商业利益和硬广卖点，改成纯客观体验。",
+      "counterexamples": [
+        "自费购买、没有品牌方往来的真实体验，按 --coop none 声明，不触发"
+      ]
+    },
+    {
+      "id": "SC-WARN-PROMO-CTA-COMBO",
+      "layer": "warn",
+      "title": "优惠福利和强行动号召同时出现，像未报备硬广",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "combo",
+      "groups": {
+        "promo": [
+          "优惠码", "折扣码",
+          "邀请码.{0,6}(?:领|送|优惠|折扣|立减|积分)",
+          "(?:打|享).{0,2}\\d(?:\\.\\d)?折",
+          "限时(?:免费|特惠|优惠|折扣|特价)",
+          "推广期(?:间)?",
+          "免费(?:体验|试用)",
+          "新用户.{0,6}(?:领|送).{0,6}(?:积分|额度|福利)",
+          "套餐价", "专属(?:福利|优惠|折扣|价)", "买一送一", "首发价",
+          "(?:免费)?领取试用", "试用名额", "优惠券", "领券", "立减\\d", "满\\d+减"
+        ],
+        "cta": [
+          "(?:快|赶紧)(?:去)?(?:试试|冲|买|下单|入手|抢)",
+          "(?:如果)?(?:你)?也想试试",
+          "冲[鸭呀]",
+          "点击(?:下方|左下角)?链接", "戳链接", "官网注册",
+          "去(?:活动页|官网).{0,8}(?:填|注册|下单|购买|领|下载|体验)",
+          "填(?:写)?(?:我的|专属)?邀请码",
+          "(?:立即|免费|扫码|点击)下载",
+          "评论区(?:领|拿|扣\\d|扣.{0,3}领)",
+          "私信(?:我)?(?:领|拿|获取)",
+          "扫码(?:体验|领|试用|下载|注册)",
+          "链接(?:放|挂)?在(?:简介|评论区|主页)"
+        ]
+      },
+      "thresholds": { "window_s": 90, "min_groups": 2 },
+      "skip_coop": ["reported"],
+      "provenance": "observation",
+      "evidence": "单账号观察：只提产品名、只说「快去试试」都很常见，两类信号同窗才像硬广。没有平台阈值。",
+      "why": "价格福利加上催促行动，最容易被判成未报备商单。",
+      "fix": "非报备内容去掉价格福利和强引导，改成从具体问题切入。",
+      "counterexamples": [
+        "只分享开源项目并说「大家快去试试」，没有价格福利，不触发",
+        "「不要乱放优惠码」「这不是广告」这类否定和警示语境不计"
+      ]
+    },
+    {
+      "id": "SC-WARN-OFFSITE-ACQUISITION",
+      "layer": "warn",
+      "title": "引导去外部 App 或活动页免费拉新",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "combo",
+      "groups": {
+        "hook": [
+          "邀请码", "专属码", "活动页", "推广期(?:间)?",
+          "新用户.{0,6}(?:领|送|免费|专享)",
+          "(?:免费|领|送|新用户).{0,6}\\d+\\s*(?:积分|点数|额度|算力|次)",
+          "免费(?:体验|试用)",
+          "(?:免费)?领取(?:试用|体验|积分|额度)",
+          "限时免费"
+        ],
+        "action": [
+          "填(?:写)?(?:我的|专属)?邀请码",
+          "去(?:活动页|官网|网页|应用商店).{0,8}(?:填|注册|领|下载|体验|试)",
+          "注册(?:前|时|的时候).{0,8}(?:填|领|用|去)",
+          "(?:官网|立即|免费|去|扫码)注册",
+          "(?:立即|免费|扫码|点击)下载",
+          "(?:如果)?(?:你)?也想试试",
+          "(?:快|赶紧)(?:去)?试试",
+          "去试试(?:这个|这些|这款|它)",
+          "扫码(?:体验|领|试用|下载|注册)",
+          "点击(?:下方|左下角)?链接",
+          "链接(?:放|挂)?在(?:简介|评论区|主页)"
+        ]
+      },
+      "thresholds": { "window_s": 90, "min_groups": 2 },
+      "provenance": "heuristic",
+      "evidence": "经验启发：报备只豁免未报备商单，不豁免站外导流。投流时审核更严。没有平台阈值。",
+      "why": "免费拉新钩子配上催促注册下载，是站外导流最典型的形态。",
+      "fix": "自然流可以评估是否保留。计划投流或商业加热时，建议整段剪掉，包括原声。",
+      "counterexamples": [
+        "只客观说明「可以免费体验」「默认送 100 积分」，没有催促去注册或填码，不触发",
+        "只分享开源工具并说「大家快去试试」，没有邀请码或福利钩子，不触发"
+      ]
+    },
+    {
+      "id": "SC-WARN-PAYMENT-ACTION",
+      "layer": "warn",
+      "title": "出现支付或解锁动作，需要核对去向",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "(?:立即|现在|请|点击|完成|前往|直接|扫码).{0,4}(?:支付|付款|购买|付费解锁|下单)",
+        "(?:付款|购买|支付|付费).{0,6}(?:即可|就能|才能|解锁|链接)"
+      ],
+      "thresholds": { "min_hits": 1, "join_lines": true },
+      "provenance": "heuristic",
+      "evidence": "待验证：操作提示可能和普通界面同时出现，必须核对实际去向。",
+      "why": "支付动作本身不一定违规，关键看去向是不是站外。",
+      "fix": "确认这句话说的是平台内功能还是站外入口；站外就按导流处理。",
+      "counterexamples": [
+        "讲平台内购买流程的教程，没有引导观众去站外，不触发硬拦截"
+      ]
+    },
+    {
+      "id": "SC-WARN-AUTOMATION-PIPELINE",
+      "layer": "warn",
+      "title": "多个自动生产或批量分发线索在同一时间窗出现",
+      "platforms": ["xiaohongshu", "douyin", "wechat-channels"],
+      "channels": ["title", "desc", "script"],
+      "detector": "combo",
+      "groups": {
+        "auto_produce": ["自主生产", "自动生产", "无人值守", "定时任务", "每天自主", "全自动.{0,4}(?:生产|做视频|出片)", "自动.{0,2}(?:写稿|选题)"],
+        "batch_publish": ["自动.{0,4}(?:三端|多端|多平台)?.{0,2}发布", "自动分发", "每天.{0,6}发.{0,3}[0-9一二三四五六七八九十]+ ?条", "每天 ?[0-9一二三四五六七八九十]+ ?条", "单端补发"],
+        "viral_research": ["爆款调研", "低粉爆款", "找爆款", "参考.{0,4}爆款"],
+        "account_keepalive": ["保活", "养号", "登录态.{0,6}(?:每小时|定时|保持)"],
+        "throttle_watch": ["(?:有没有|是否).{0,4}被?限流", "限流检测", "巡检"]
+      },
+      "thresholds": { "window_s": 90, "min_groups": 3 },
+      "provisional": true,
+      "provenance": "observation",
+      "evidence": "单账号观察，样本不足三个独立选题，暂定高风险。",
+      "why": "教别人搭无人值守的批量起号链条，风险高于单独提到某个工具。",
+      "fix": "核实主体：人在录、AI 帮剪的正常内容不用改；确实在展示无人值守链条的，换成讲单步工具。",
+      "counterexamples": [
+        "讲日更高产，但主体是人录加 AI 帮剪，不触发"
+      ]
+    },
+    {
+      "id": "SC-WARN-COMMERCE-TALK",
+      "layer": "warn",
+      "title": "商单、报价、收入、变现话术聚集",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "script"],
+      "detector": "pattern",
+      "patterns": ["商单", "报价", "收入", "变现", "投流", "年入", "割韭菜", "赚了.{0,4}万"],
+      "thresholds": { "min_hits": 5, "min_per_min": 0.3 },
+      "provenance": "observation",
+      "evidence": "单账号观察：商业话术集中在少数选题，不是平台阈值。",
+      "why": "整条视频以商业回报为主线时，容易被当成营销内容。",
+      "fix": "减少反复出现的报价和收入数字，把重点放回具体做法。",
+      "counterexamples": [
+        "专门讲自媒体经历和报价的视频，密度高也可能正常"
+      ]
+    },
+    {
+      "id": "SC-WARN-OPS-DENSITY",
+      "layer": "warn",
+      "title": "运营词密度高于基线",
+      "platforms": ["xiaohongshu", "douyin", "wechat-channels"],
+      "channels": ["script"],
+      "detector": "density",
+      "lexicon": "ops",
+      "thresholds": { "baseline": "ops", "min_duration_s": 20 },
+      "provenance": "observation",
+      "evidence": "单账号观察。默认基线每分钟 2.5 次是参考值，不是平台阈值。",
+      "why": "整条都在讲流量、涨粉、起号时，内容价值容易被稀释。",
+      "fix": "把运营词换成具体做法和结果；确实在讲运营方法的选题可以保留。",
+      "counterexamples": [
+        "专门讲自媒体方法论的选题，密度高也可能正常"
+      ]
+    },
+    {
+      "id": "SC-WARN-OPENING-OPS",
+      "layer": "warn",
+      "title": "开场只讲运营和成绩，没有进入内容",
+      "platforms": ["xiaohongshu", "douyin", "wechat-channels"],
+      "channels": ["script"],
+      "detector": "opening",
+      "lexicon": "ops",
+      "counter_lexicon": "tech",
+      "thresholds": { "window_s": 30, "min_lexicon": 4, "max_counter": 1 },
+      "provenance": "observation",
+      "evidence": "单账号观察：开场是否及时交付主题，和留存有关，不是平台阈值。",
+      "why": "前 30 秒密集讲运营词、几乎没有实操内容，观众容易划走。",
+      "fix": "开头一两句讲清这条视频讲什么、对观众有什么用，再给具体做法。",
+      "counterexamples": [
+        "讲个人经历的开场，很快进入具体做法，通常不是问题"
+      ]
+    },
+    {
+      "id": "SC-WARN-AI-RIVAL",
+      "layer": "warn",
+      "title": "未走官方合作平台时的指定 AI 竞品露出",
+      "platforms": ["xiaohongshu"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "豆\\s*包(?:\\s*(?:工\\s*作(?:\\s*台)?|办\\s*公|爱\\s*学))?",
+        "(?:通\\s*义\\s*)?千\\s*问",
+        "腾\\s*讯\\s*元\\s*宝",
+        "(?<![a-z0-9])(?:dou\\s*bao|qo\\s*der|(?:work|code|ai|office|dev|coding|chat|data|excel|ppt|doc|agent)\\s*buddy)(?![a-z])",
+        "(?:办公|编程|代码|智能|腾讯)\\s*buddy(?![a-z])",
+        "(?<![a-z])buddy\\s*(?:插件|客户端|编程助手|办公助手|智能体|这款(?:工具|软件|应用))"
+      ],
+      "thresholds": { "min_hits": 1, "join_lines": true },
+      "skip_coop": ["reported"],
+      "confidence_cap_pct": 50,
+      "provenance": "convention",
+      "evidence": "运营约定：把这些产品列为需要单独复核的竞品。平台没有公布禁词表，不能据此认定违规。",
+      "why": "未报备时直接提及或展示这些产品，可能触发未报备商单或竞品导流审查。",
+      "fix": "商单走官方线上合作并报备。非合作内容可以改用通称，同时改原声和字幕，并遮盖画面里的产品名。",
+      "counterexamples": [
+        "普通英文称呼 my buddy、hey buddy 不触发",
+        "单独的 Claude、GPT、Gemini 不触发"
+      ]
+    },
+    {
+      "id": "SC-WARN-BRAND-BLOCKED",
+      "layer": "warn",
+      "title": "在你声明禁止外链的平台提到自家品牌、域名或付费档位",
+      "platforms": ["{BLOCKED_PLATFORMS}"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": ["{BRAND}", "{DOMAIN}", "{PAID}"],
+      "thresholds": { "min_hits": 1 },
+      "requires_profile": ["brands", "blocked_platforms"],
+      "provenance": "user_declared",
+      "evidence": "你在 profile.json 里声明的平台约定。",
+      "why": "有些平台会把口播或简介里指向自家站点的内容判成站外导流。",
+      "fix": "在这个平台换成通称，或把品牌信息放进平台允许的位置。",
+      "counterexamples": [
+        "没有声明禁止外链的平台不检查这条"
+      ]
+    },
+    {
+      "id": "SC-WARN-TITLE-LENGTH",
+      "layer": "warn",
+      "title": "标题超过平台长度限制",
+      "platforms": ["xiaohongshu", "bilibili", "wechat-channels"],
+      "channels": ["title"],
+      "detector": "limit",
+      "limits": {
+        "xiaohongshu": { "weighted": 20 },
+        "bilibili": { "chars": 80 },
+        "wechat-channels": { "chars": 16 }
+      },
+      "provenance": "convention",
+      "evidence": "运营约定：限制值来自常见表单限制，平台调整后以页面提示为准。",
+      "why": "超长标题会被截断或被表单拒绝。",
+      "fix": "把最重要的信息挪到前几个字；完整标题可以放进正文首行。",
+      "counterexamples": [
+        "小红书按加权长度计算：ASCII 字符算 0.5，其他字符算 1"
+      ]
+    },
+    {
+      "id": "SC-WARN-ABSOLUTE-CLAIMS",
+      "layer": "warn",
+      "title": "绝对化用语",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "(?:全网|史上|行业|国内|全球|世界)(?:最|第一|顶级|领先)",
+        "第一(?!步|次|个|天|时间|反应|印象|眼|人称|视角|集|期|章|部分|点|条|行|句|段|版|轮|批|遍|回合|阶段|层面|页|幕|场|位|名|款|类|种|组|波)",
+        "100%|百分之百",
+        "绝对(?!不|没有|值|不允)",
+        "唯一(?!的?问题|缺点|原因|区别|的?办法)",
+        "国家级|世界级|顶级|极致|完美(?!主义)"
+      ],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "platform_policy",
+      "evidence": "广告合规对绝对化用语有明确要求，适用范围和例外以当期法规和平台规则为准，本规则没有逐条核对。",
+      "verified_platforms": [],
+      "why": "绝对化表述在商业内容里是高发风险点。",
+      "fix": "换成可验证的具体描述，例如把「最强」改成「我测过的里面最快的」。",
+      "counterexamples": [
+        "「第一步」「第一次」「最近」「最后」这类常见词不触发"
+      ]
+    },
+    {
+      "id": "SC-WARN-CONTACT-INFO",
+      "layer": "warn",
+      "title": "直接写出手机号或邮箱",
+      "platforms": ["xiaohongshu", "douyin", "bilibili", "wechat-channels"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "(?<!\\d)1[3-9]\\d{9}(?!\\d)",
+        "[\\w.+-]+@[\\w-]+\\.[\\w.]{2,}"
+      ],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "heuristic",
+      "evidence": "经验启发：公开联系方式既是隐私风险，也常被判成导流。",
+      "why": "联系方式出现在口播或正文里，容易被当成私域引流，也暴露隐私。",
+      "fix": "需要商务联系时用平台自带的私信或合作入口。",
+      "counterexamples": [
+        "虚构示例里的号码和邮箱同样会触发，发前确认是不是真号"
+      ]
+    },
+    {
+      "id": "SC-OBS-MILESTONE-TITLE",
+      "layer": "observe",
+      "title": "标题以粉丝或播放成绩为主",
+      "platforms": ["xiaohongshu", "douyin", "wechat-channels"],
+      "channels": ["title"],
+      "detector": "pattern",
+      "patterns": ["[0-9一二三四五六七八九十]+ ?万粉", "[0-9.]+ ?万播放", "十万粉"],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "observation",
+      "evidence": "单账号观察：成绩型标题有正常分发的反例，只作观察。",
+      "why": "标题主线是成绩时，内容承诺容易落空。",
+      "fix": "一般不用改。想更稳时，把成绩放到后半句，前半句讲这条视频讲什么。",
+      "counterexamples": [
+        "以粉丝数开头讲转型经历的标题，正常起量"
+      ]
+    },
+    {
+      "id": "SC-ALLOW-MODEL-NAMES",
+      "layer": "allow",
+      "title": "国内外模型、厂商和工具名",
+      "platforms": ["all"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "claude", "anthropic", "opus", "sonnet", "haiku", "gpt", "openai", "chatgpt", "codex",
+        "gemini", "deepseek", "qwen", "通义", "kimi", "moonshot", "月之暗面", "glm", "智谱",
+        "chatglm", "minimax", "海螺", "文心", "ernie", "混元", "hunyuan", "讯飞", "星火",
+        "百川", "baichuan", "阶跃", "stepfun", "零一万物", "llama", "mistral", "grok",
+        "copilot", "cursor", "windsurf", "trae", "midjourney", "stable ?diffusion", "flux",
+        "comfyui", "sora", "veo", "runway", "可灵", "kling", "即梦", "pika", "suno",
+        "elevenlabs", "hugging ?face", "ollama", "{WHITELIST}"
+      ],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "observation",
+      "evidence": "多条历史高播直接使用模型全名。出现不必然受限，也不是平台保证。",
+      "why": "模型名和工具名本身不是风险，缩写或打码反而损害可读性和搜索。",
+      "fix": "不用改。",
+      "counterexamples": [
+        "AI 竞品提醒是独立规则，白名单不抵消它"
+      ]
+    },
+    {
+      "id": "SC-ALLOW-DEV-URLS",
+      "layer": "allow",
+      "title": "本地地址、代码托管和安装命令",
+      "platforms": ["all"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": [
+        "127\\.0\\.0\\.1", "localhost", "github\\.com", "github", "huggingface\\.co",
+        "vercel\\.app", "npm(?:js)?", "pip install"
+      ],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "observation",
+      "evidence": "技术实操内容里的开发地址和终端日志，正常起量。",
+      "why": "开发地址只是界面展示，不是引导。",
+      "fix": "不用改。",
+      "counterexamples": [
+        "如果同时出现「去 GitHub 订阅付费」这类行动和去向，按站外交易引导处理"
+      ]
+    },
+    {
+      "id": "SC-ALLOW-SELF-MEDIA-TOPIC",
+      "layer": "allow",
+      "title": "讲自媒体经历本身",
+      "platforms": ["all"],
+      "channels": ["title", "script"],
+      "detector": "pattern",
+      "patterns": ["[0-9]{2,} ?期", "日更", "自媒体"],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "observation",
+      "evidence": "讲日更和自媒体经历的视频，正常起量。",
+      "why": "话题本身不等于风险，风险来自叠加的运营密度、商业话术和无人值守语义。",
+      "fix": "不用改。",
+      "counterexamples": [
+        "同一句话里同时出现交易引导时，以交易引导为准"
+      ]
+    },
+    {
+      "id": "SC-ALLOW-OWN-SITE",
+      "layer": "allow",
+      "title": "普通提到自家品牌或域名",
+      "platforms": ["all"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": ["{BRAND}", "{DOMAIN}"],
+      "thresholds": { "min_hits": 1 },
+      "requires_profile": ["brands"],
+      "yield_to_trade": true,
+      "provenance": "observation",
+      "evidence": "自家网站顶栏和品牌名长期露出，没有引导时正常起量。",
+      "why": "只是提到名字属于界面展示。",
+      "fix": "不用改。",
+      "counterexamples": [
+        "同一段里出现交易或拉新引导时，这条豁免失效，需要人工复核"
+      ]
+    },
+    {
+      "id": "SC-ALLOW-PLATFORM-NAMES",
+      "layer": "allow",
+      "title": "提到平台名",
+      "platforms": ["all"],
+      "channels": ["title", "desc", "tags", "script"],
+      "detector": "pattern",
+      "patterns": ["抖音", "小红书", "b ?站", "哔哩哔哩", "视频号", "youtube", "推特"],
+      "thresholds": { "min_hits": 1 },
+      "provenance": "observation",
+      "evidence": "平台名本身不是区分因素，改成缩写没有好处。",
+      "why": "教程和经历分享里出现平台名很正常。",
+      "fix": "不用改。",
+      "counterexamples": [
+        "「去小红书搜我」这类带去向的引导不在白名单范围"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "license_note": "只用有权使用的曲目；需署名的记入视频简介；不确定授权就不用，先问用户。",
+  "tracks": {
+    "lofi": {
+      "name": "轻松 Lo-fi",
+      "desc": "电钢琴和慢鼓点，适合讲解、聊天",
+      "scenes": ["干货", "教程", "讲解", "聊天"]
+    },
+    "warm": {
+      "name": "温暖拨弦",
+      "desc": "拨弦琶音加铺底，适合生活、分享",
+      "scenes": ["生活", "分享", "日常"]
+    },
+    "calm": {
+      "name": "舒缓铺底",
+      "desc": "没有鼓，几乎听不出来，适合教程",
+      "scenes": ["观点", "严肃", "教程", "旁白"]
+    },
+    "tech": {
+      "name": "科技律动",
+      "desc": "十六分音符琶音，适合产品、工具",
+      "scenes": ["产品", "科技", "工具"]
+    },
+    "upbeat": {
+      "name": "明快流行",
+      "desc": "节奏明快，适合开头、快剪",
+      "scenes": ["盘点", "快剪", "开头"]
+    }
+  },
+  "moods": {
+    "干货": {
+      "track": "lofi",
+      "alt_tracks": ["calm"],
+      "aliases": ["教程", "讲解", "知识", "知识分享"],
+      "reason": "干货教程配轻快 lo-fi 或简约电子，低存在感，不抢话"
+    },
+    "产品": {
+      "track": "tech",
+      "alt_tracks": ["upbeat"],
+      "aliases": ["科技", "工具", "产品介绍", "评测"],
+      "reason": "产品科技配干净的合成器与轻节奏，干净利落"
+    },
+    "生活": {
+      "track": "warm",
+      "alt_tracks": ["lofi"],
+      "aliases": ["分享", "日常", "vlog", "Vlog"],
+      "reason": "生活类配温暖拨弦或明亮轻流行，亲近自然"
+    },
+    "观点": {
+      "track": "calm",
+      "alt_tracks": ["lofi"],
+      "aliases": ["严肃", "口播", "评论", "深度"],
+      "reason": "观点严肃配极简钢琴或氛围铺底，留出思考空间"
+    },
+    "盘点": {
+      "track": "upbeat",
+      "alt_tracks": ["tech"],
+      "aliases": ["快剪", "快节奏", "合集", "排行榜"],
+      "reason": "快节奏盘点配有鼓点的 upbeat，方便卡点"
+    }
+  },
+  "music": {
+    "volume_min": 0.0,
+    "volume_max": 1.0,
+    "volume_default": 0.2,
+    "fade_default": true,
+    "fade_in_seconds": 1.0,
+    "fade_out_seconds": 2.0,
+    "spacecut_gain_factor": 1.2,
+    "spacecut_voice_default": 1.0,
+    "formula_note": "SpaceCut 导出时按 music.volume 的平方乘 1.2 乘人声系数播放，人声系数默认约 1.0"
+  },
+  "volume": {
+    "with_voice_db": [-26.0, -20.0],
+    "with_voice_target_db": -23.0,
+    "no_voice_db": [-16.0, -12.0],
+    "no_voice_target_db": -14.0
+  },
+  "audio": {
+    "gain_min": -60.0,
+    "gain_max": 20.0,
+    "part_gain_min": -60.0,
+    "part_gain_max": 20.0,
+    "gain_default": 0.0
+  },
+  "track_switches": {
+    "keys": ["screen", "zoom", "camera", "mic", "system"],
+    "audio_keys": ["mic", "system"]
+  },
+  "import": {
+    "prefix": "music-",
+    "media_dir": "media",
+    "allowed_ext": [".mp3", ".m4a", ".wav", ".aac", ".flac", ".ogg", ".aiff", ".aif", ".opus"]
+  },
+  "mix": {
+    "target_lufs": -14.0,
+    "target_tp": -1.0,
+    "target_lra": 11.0,
+    "voice_lufs": -16.0,
+    "voice_tp": -1.5,
+    "fade_in": 1.0,
+    "fade_out": 1.0,
+    "bgm_with_voice_db": [-26.0, -20.0],
+    "bgm_no_voice_db": [-16.0, -12.0],
+    "duck": {
+      "threshold": 0.03,
+      "ratio": 8.0,
+      "attack": 20.0,
+      "release": 300.0
+    },
+    "duck_fallback_extra_db": -4.0,
+    "audio_bitrate": "192k",
+    "timeout": 300.0,
+    "probe_timeout": 30.0,
+    "filter_timeout": 15.0,
+    "required_filters": ["loudnorm", "sidechaincompress", "afade", "amix"]
+  },
+  "loudness": {
+    "target_lufs": -14.0,
+    "target_tp": -1.0,
+    "target_lra": 11.0,
+    "tolerance_lu": 1.5,
+    "true_peak_tolerance_db": 0.5,
+    "timeout": 60.0
+  },
+  "tts": {
+    "default_voice": "zh-CN-YunxiNeural",
+    "fallback_voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+8%",
+    "say_voice": "Tingting",
+    "chunk_chars": 120,
+    "timeout": 120.0,
+    "concat_timeout": 60.0,
+    "clone_ext": ".wav",
+    "clone_env": "SPACECUT_AUDIO_TTS_CLONE_CMD",
+    "output_exts": [".mp3", ".m4a", ".wav", ".aiff", ".aif", ".flac", ".ogg"]
+  }
+}

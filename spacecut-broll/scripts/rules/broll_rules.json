@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "source_ref": "SpaceCut Sources/SpaceCut/Services/Pipeline.swift Broll.themeInfo / Broll.layout / Broll.guide / Broll.writeBeats",
+  "cover_themes": ["whiteboard", "notebook", "chalkboard", "blueprint", "kraft", "inkwash"],
+  "overlay_theme": "overlay",
+  "overlay_forms": ["headline", "chip", "icons", "sticker"],
+  "themes": {
+    "whiteboard": {
+      "name": "白板",
+      "paper": "#FFFFFF",
+      "ink": "#1F1F22",
+      "accent": "#2456F5",
+      "desc": "黑色马克笔，蓝色强调。产品、工具、大多数口播",
+      "best_for": "产品演示、工具测评、大多数口播"
+    },
+    "notebook": {
+      "name": "笔记本",
+      "paper": "#FFFFFF",
+      "ink": "#1E3A8A",
+      "accent": "#D7263D",
+      "desc": "蓝色圆珠笔，红笔强调。学习、方法论、复盘",
+      "best_for": "学习方法、方法论、复盘"
+    },
+    "chalkboard": {
+      "name": "黑板",
+      "paper": "#22302B",
+      "ink": "#F1EFE6",
+      "accent": "#F7D56E",
+      "desc": "墨绿黑板，粉笔字。讲原理、课程",
+      "best_for": "原理讲解、课程"
+    },
+    "blueprint": {
+      "name": "蓝图",
+      "paper": "#1D4B87",
+      "ink": "#EEF5FF",
+      "accent": "#FFD166",
+      "desc": "蓝图网格，白色细线。架构、流程、技术方案",
+      "best_for": "架构、流程、技术方案"
+    },
+    "kraft": {
+      "name": "牛皮纸",
+      "paper": "#D4B68C",
+      "ink": "#2B2118",
+      "accent": "#C8372D",
+      "desc": "蜡笔质感，红色强调。生活方式、轻松话题",
+      "best_for": "生活方式、轻松话题"
+    },
+    "inkwash": {
+      "name": "宣纸",
+      "paper": "#F3EEE2",
+      "ink": "#1A1A1A",
+      "accent": "#B8322A",
+      "desc": "毛笔墨线，朱砂强调。国风、历史、文化",
+      "best_for": "国风、历史、文化"
+    },
+    "overlay": {
+      "name": "点缀层",
+      "paper": "transparent",
+      "ink": "#FFFFFF",
+      "accent": "#FFE14A",
+      "desc": "透明叠加层，只有大字、顶部标签、漂浮图标、贴纸，原画面一直露着",
+      "best_for": "金句强调、章节进度、列举图标、情绪结论"
+    }
+  },
+  "platforms": {
+    "xiaohongshu": {
+      "name": "小红书",
+      "beats_per_minute": 2.5,
+      "beats_min": 2,
+      "beats_max": 8,
+      "beat_max_s": 14,
+      "title_max_chars": 14,
+      "label_chars_max": 8,
+      "recommended_theme": "kraft",
+      "preferred_themes": ["kraft", "notebook", "whiteboard"],
+      "note": "节奏快、单屏字少，先给结论再给机制，收尾落一句可截图的话"
+    },
+    "douyin": {
+      "name": "抖音",
+      "beats_per_minute": 3.0,
+      "beats_min": 2,
+      "beats_max": 9,
+      "beat_max_s": 12,
+      "title_max_chars": 14,
+      "label_chars_max": 8,
+      "recommended_theme": "whiteboard",
+      "preferred_themes": ["whiteboard", "kraft", "notebook"],
+      "note": "开头两秒就要出画面，每段变化要明显，句子短"
+    },
+    "bilibili": {
+      "name": "哔哩哔哩",
+      "beats_per_minute": 3.0,
+      "beats_min": 2,
+      "beats_max": 14,
+      "beat_max_s": 30,
+      "title_max_chars": 18,
+      "label_chars_max": 12,
+      "recommended_theme": "whiteboard",
+      "preferred_themes": ["whiteboard", "blueprint", "notebook", "chalkboard"],
+      "note": "允许长段讲解，机制和对比可以多留时间，重点靠逐项点亮延展"
+    },
+    "wechat-channels": {
+      "name": "视频号",
+      "beats_per_minute": 2.5,
+      "beats_min": 2,
+      "beats_max": 10,
+      "beat_max_s": 18,
+      "title_max_chars": 16,
+      "label_chars_max": 10,
+      "recommended_theme": "notebook",
+      "preferred_themes": ["notebook", "inkwash", "whiteboard"],
+      "note": "口播感强，标题写完整观点，画面变化稳一点"
+    }
+  },
+  "gate": {
+    "anti_ppt_ratio_min": 0.8,
+    "state_change_kinds": ["grow", "merge", "collapse", "path", "swap", "morph", "light"],
+    "passive_kinds": ["fade", "slide"],
+    "hold_min_s": 3.0,
+    "gap_min_s": 0.2,
+    "mover_min_ratio": 0.2,
+    "mover_min_px": 280,
+    "title_max_chars": 18,
+    "beat_elements_min": 3,
+    "beat_elements_max": 7,
+    "beat_text_chars_max": 60,
+    "beat_min_s": 2.4,
+    "beat_max_s": 40.0,
+    "cue_align_tolerance_s": 0.35,
+    "emoji_banned": true,
+    "dash_banned": true,
+    "overlay": {
+      "headline_lines_min": 1,
+      "headline_lines_max": 3,
+      "headline_line_chars_max": 12,
+      "headline_hl_max": 2,
+      "chip_chars_max": 10,
+      "sticker_chars_max": 8,
+      "sticker_sub_chars_max": 16,
+      "icons_min": 2,
+      "icons_max": 6,
+      "dur_min_s": 2.0,
+      "dur_max_s": 5.0,
+      "same_form_max_repeat": 2,
+      "per_minute_min": 4,
+      "per_minute_max": 8,
+      "per_minute_check_min_duration_s": 30
+    }
+  },
+  "cover_icons": ["folder", "doc", "user", "users", "cloud", "gear", "bolt", "chat", "laptop", "phone", "db", "lock", "star", "clock", "branch", "bulb", "bot", "globe", "search", "video", "chart", "link", "box", "code", "mail", "heart", "flag", "terminal", "book", "target", "calendar"],
+  "overlay_icons": ["user", "users", "doc", "chart", "trend", "bulb", "search", "chat", "star", "target", "book", "code", "bolt", "gear", "cloud", "lock", "clock", "money", "globe", "heart", "check", "x", "rocket", "folder", "bot", "phone", "laptop", "video", "flag", "calendar", "arrow", "link", "terminal", "music", "sound", "mic", "zoom", "scissors", "eye", "play", "sparkle", "fire", "thumb", "layers", "edit", "translate"]
+}

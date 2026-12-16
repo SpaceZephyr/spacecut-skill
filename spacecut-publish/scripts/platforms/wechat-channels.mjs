@@ -1,0 +1,66 @@
+export default {
+  id: 'wechat-channels',
+  name: '微信视频号',
+  entry: {
+    url: 'https://channels.weixin.qq.com/platform',
+    uploadUrl: 'https://channels.weixin.qq.com/platform/post/create',
+    hint: '进入视频号助手后选择发表视频。页面入口与按钮文案可能调整，以当前页面为准。',
+  },
+  fieldLimits: {
+    title: {
+      mode: 'chars',
+      max: 16,
+      note: '短标题上限以当前页面提示为准，超限时给出截断建议但不自动改写。',
+    },
+    description: {
+      mode: 'visible_chars',
+      max: 1000,
+      note: '描述字数按可见字符统计，空白不计。平台上限以当前页面提示为准。',
+    },
+    topics: {
+      min: 4,
+      max: 6,
+      mode: 'candidate_pick',
+      note: '话题需要从候选列表点选，并确认话题节点已经生成。',
+    },
+  },
+  topicMode: 'candidate_pick',
+  coverRatios: ['3x4', '4x3'],
+  declarations: [
+    { key: 'original', label: '原创声明', required: true, note: '在发表页选择原创相关声明，依据来自内容包。' },
+    { key: 'ai_generated', label: 'AI 生成声明', required: false, note: '如果内容包含 AI 生成成分，按内容包声明处理。' },
+  ],
+  commercialNote: '发表页可能包含商业内容或广告相关选项，按内容包 commercial 字段处理，不自行推断。',
+  finalControl: {
+    allowedText: ['发表', '发布'],
+    avoidText: ['保存草稿', '存草稿', '定时发表', '定时发布', '取消', '仅自己可见'],
+    scopeNote: '只点击与用户请求完全相符的发表或发布按钮，不点击保存草稿、定时发表或取消。',
+  },
+  successEvidence: [
+    '页面出现发表成功提示或跳转到视频详情页',
+    '视频号助手内容列表出现与标题匹配的新记录',
+    '可读取到作品链接且标题与内容包一致',
+  ],
+  selectors: {
+    loginMarkers: ['text=登录', 'text=扫码登录', 'text=微信扫码登录'],
+    loggedInMarkers: ['text=发表视频', 'text=内容管理', 'text=视频号助手'],
+    uploadCompleteMarkers: ['text=上传成功', 'text=上传完成', 'text=重新上传'],
+    title: 'input[placeholder*="标题"], input[placeholder*="描述"]',
+    description: 'textarea, [contenteditable="true"]',
+    topicInput: 'input[placeholder*="话题"]',
+    topicCandidate: '[role="option"], [class*="topic"] li, [class*="suggest"] li',
+    coverInput: 'input[type="file"][accept*="image"]',
+    coverSavedMarkers: ['text=已保存', 'text=封面已更新', 'text=更换封面'],
+    finalButton: 'button:has-text("发表"), button:has-text("发布")',
+    successMarkers: ['text=发表成功', 'text=发布成功'],
+    draftListMarkers: ['text=内容管理'],
+  },
+  knownPitfalls: [
+    '微信视频号通常需要微信扫码才能进入后台，扫码必须由用户本人完成。',
+    '短标题长度较短，超过限制时需要用户先修改内容包标题。',
+    '封面支持 3:4 和 4:3，优先使用内容包中的 3:4。',
+    '发表页可能出现原创声明、位置或权限选项，按内容包声明填写，不自行补充。',
+    '页面改版后选择器与按钮文案会变化，以当前 DOM 和截图为准。',
+  ],
+  hintNote: '以上定位经验和入口地址只是提示，页面改版后以当前 DOM 和截图为准。',
+};

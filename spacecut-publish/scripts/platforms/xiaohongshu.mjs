@@ -1,0 +1,68 @@
+export default {
+  id: 'xiaohongshu',
+  name: '小红书',
+  entry: {
+    url: 'https://creator.xiaohongshu.com/',
+    uploadUrl: 'https://creator.xiaohongshu.com/publish/publish',
+    hint: '进入创作服务平台后选择发布笔记，再切换到上传视频。页面入口与按钮文案可能调整，以当前页面为准。',
+  },
+  fieldLimits: {
+    title: {
+      mode: 'weighted',
+      max: 20,
+      asciiWeight: 0.5,
+      otherWeight: 1,
+      note: '按加权长度计算，ASCII 字符算 0.5，其他 Unicode 字符算 1。',
+    },
+    description: {
+      mode: 'visible_chars',
+      max: 1000,
+      note: '描述字数按可见字符统计，空白不计。平台上限以当前页面提示为准。',
+    },
+    topics: {
+      min: 4,
+      max: 6,
+      mode: 'candidate_pick',
+      note: '话题需要从输入后的候选列表点选，并确认话题节点已经生成。',
+    },
+  },
+  topicMode: 'candidate_pick',
+  coverRatios: ['3x4'],
+  declarations: [
+    { key: 'original', label: '原创声明', required: true, note: '在发布页勾选或选择原创相关声明，依据来自内容包。' },
+    { key: 'ai_generated', label: 'AI 生成声明', required: false, note: '如果内容包含 AI 生成成分，按内容包声明处理。' },
+  ],
+  commercialNote: '发布页可能包含商业内容或赞助相关选项，按内容包 commercial 字段处理，不自行推断。',
+  finalControl: {
+    allowedText: ['发布笔记', '发布'],
+    avoidText: ['保存草稿', '存草稿', '定时发布', '取消', '仅自己可见'],
+    scopeNote: '只点击与用户请求完全相符的发布按钮，不点击保存草稿、定时发布或取消。',
+  },
+  successEvidence: [
+    '页面出现发布成功提示或跳转到笔记详情页',
+    '创作中心笔记列表出现与标题匹配的新记录',
+    '可读取到作品链接且标题与内容包一致',
+  ],
+  selectors: {
+    loginMarkers: ['text=登录', 'text=扫码登录', 'text=手机号登录'],
+    loggedInMarkers: ['text=发布笔记', 'text=创作中心', 'text=数据看板'],
+    uploadCompleteMarkers: ['text=上传成功', 'text=重新上传', 'text=替换视频'],
+    title: 'input[placeholder*="标题"]',
+    description: 'textarea, [contenteditable="true"]',
+    topicInput: 'input[placeholder*="话题"]',
+    topicCandidate: '[role="option"], [class*="topic"] li, [class*="suggest"] li',
+    coverInput: 'input[type="file"][accept*="image"]',
+    coverSavedMarkers: ['text=已保存', 'text=封面已更新', 'text=更换封面'],
+    finalButton: 'button:has-text("发布")',
+    successMarkers: ['text=发布成功', 'text=笔记已发布'],
+    draftListMarkers: ['text=笔记管理'],
+  },
+  knownPitfalls: [
+    '标题超过加权长度 20 时平台可能截断或拒绝提交，需要用户先修改标题。',
+    '话题必须从候选列表点选，直接输入文本不会生成话题节点。',
+    '封面上传后压缩或裁剪需要等待，未出现保存提示前不要继续。',
+    '发布页可能出现实名、绑定手机或风控验证，遇到时停止并交给用户处理。',
+    '页面改版后选择器与按钮文案会变化，以当前 DOM 和截图为准。',
+  ],
+  hintNote: '以上定位经验和入口地址只是提示，页面改版后以当前 DOM 和截图为准。',
+};

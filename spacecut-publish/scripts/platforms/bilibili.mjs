@@ -1,0 +1,66 @@
+export default {
+  id: 'bilibili',
+  name: 'B站',
+  entry: {
+    url: 'https://member.bilibili.com/platform/home',
+    uploadUrl: 'https://member.bilibili.com/platform/upload/video/frame',
+    hint: '进入创作中心后选择投稿或上传视频。页面入口与按钮文案可能调整，以当前页面为准。',
+  },
+  fieldLimits: {
+    title: {
+      mode: 'chars',
+      max: 80,
+      note: '标题上限以当前页面提示为准，超限时给出截断建议但不自动改写。',
+    },
+    description: {
+      mode: 'visible_chars',
+      max: 2000,
+      note: '简介字数按可见字符统计，空白不计。平台上限以当前页面提示为准。',
+    },
+    topics: {
+      min: 4,
+      max: 6,
+      mode: 'candidate_pick',
+      note: '标签或话题需要从候选列表点选，并确认节点已经生成。',
+    },
+  },
+  topicMode: 'candidate_pick',
+  coverRatios: ['4x3'],
+  declarations: [
+    { key: 'original', label: '原创声明', required: true, note: '在投稿页选择原创相关声明，依据来自内容包。' },
+    { key: 'ai_generated', label: 'AI 生成声明', required: false, note: '如果内容包含 AI 生成成分，按内容包声明处理。' },
+  ],
+  commercialNote: '投稿页可能包含商业推广或赞助相关选项，按内容包 commercial 字段处理，不自行推断。',
+  finalControl: {
+    allowedText: ['立即投稿', '发布', '投稿'],
+    avoidText: ['保存草稿', '存草稿', '定时发布', '取消', '仅自己可见'],
+    scopeNote: '只点击与用户请求完全相符的投稿或发布按钮，不点击保存草稿、定时发布或取消。',
+  },
+  successEvidence: [
+    '页面出现投稿成功提示或跳转到稿件管理页',
+    '创作中心稿件列表出现与标题匹配的新记录',
+    '可读取到稿件链接且标题与内容包一致',
+  ],
+  selectors: {
+    loginMarkers: ['text=登录', 'text=扫码登录', 'text=密码登录'],
+    loggedInMarkers: ['text=投稿', 'text=创作中心', 'text=稿件管理'],
+    uploadCompleteMarkers: ['text=上传完成', 'text=上传成功', 'text=重新上传'],
+    title: 'input[placeholder*="标题"]',
+    description: 'textarea, [contenteditable="true"]',
+    topicInput: 'input[placeholder*="标签"], input[placeholder*="话题"]',
+    topicCandidate: '[role="option"], [class*="tag"] li, [class*="topic"] li',
+    coverInput: 'input[type="file"][accept*="image"]',
+    coverSavedMarkers: ['text=已保存', 'text=封面已更新', 'text=更换封面'],
+    finalButton: 'button:has-text("投稿"), button:has-text("发布")',
+    successMarkers: ['text=投稿成功', 'text=发布成功'],
+    draftListMarkers: ['text=稿件管理'],
+  },
+  knownPitfalls: [
+    '封面使用 4:3 画幅，16:9 不能替代内容包中声明的 4:3 封面。',
+    '分区、标签与创作声明可能分步出现，缺少必填项时页面会拦截提交。',
+    '上传后视频转码需要等待，转码完成前不要继续填写或提交。',
+    '投稿页可能出现实名、手机绑定或安全验证，遇到时停止并交给用户处理。',
+    '页面改版后选择器与按钮文案会变化，以当前 DOM 和截图为准。',
+  ],
+  hintNote: '以上定位经验和入口地址只是提示，页面改版后以当前 DOM 和截图为准。',
+};
